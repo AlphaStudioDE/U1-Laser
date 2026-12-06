@@ -8,6 +8,18 @@ Projekt ręcznie zakładanej głowicy laserowej do znakowania wydruków na druka
 
 Własny firmware U1 ma bazować osie z głowicą drukującą, odłożyć ją do doku i ustawić wózek w pozycji wymiany. Operator ręcznie zakłada głowicę IR na własny adapter. W trybie znakowania U1 prowadzi głowicę po wyznaczonym polu i blokuje automatyczne dokowanie. Po zakończeniu lub anulowaniu pracy operator zdejmuje moduł przed powrotem do drukowania.
 
+## Pole grawerowania
+
+Granice podane przez autora projektu dotyczą położenia środka plamki lasera na stole. Przód oznacza stronę drzwiczek, przy której stoi operator.
+
+| Krawędź stołu | Margines do pola grawerowania |
+|---|---|
+| Przednia (drzwiczki) | 0 mm — grawerowanie może zaczynać się na krawędzi stołu |
+| Lewa i prawa | Po 10 mm od każdej krawędzi do środka stołu |
+| Tylna | 20 mm od tylnej krawędzi w stronę drzwiczek |
+
+Przyjmując lewy przedni narożnik stołu za początek lokalnego układu, mierzymy X w prawo, a Y w głąb drukarki. Dla stołu o szerokości W i głębokości D (w mm) pole obejmuje `10 ≤ X ≤ W − 10` i `0 ≤ Y ≤ D − 20`. Przy przeliczeniu tych granic na pozycję wózka trzeba uwzględnić położenie stołu w układzie maszyny oraz przesunięcie plamki wynikające z mocowania głowicy.
+
 ## Elektronika prototypu
 
 | Funkcja | Ustalenie | Co wymaga sprawdzenia |
@@ -15,7 +27,7 @@ Własny firmware U1 ma bazować osie z głowicą drukującą, odłożyć ją do 
 | Komunikacja | Adapter USB–CAN w tylnym porcie USB hosta U1. Planowany interfejs w Linuksie to SocketCAN z adapterem zgodnym z `gs_usb`. | Obsługa adaptera w używanym obrazie firmware’u i odpowiedź głowicy na identyfikację oraz odczyt stanu. |
 | Zasilanie | Osobny zewnętrzny zasilacz. Moduł ma 2 W mocy optycznej i 40 W mocy elektrycznej. Wstępny dobór to 24 V DC / 3 A, **pod warunkiem potwierdzenia napięcia wejściowego głowicy IR**. | Potwierdzenie parametrów wejścia, pinów i polaryzacji konkretnej wiązki przed podaniem napięcia. |
 | Synchronizacja mocy z ruchem | Kandydatem na źródło PWM jest linia wentylatora pokrywy przypisywana do pinu PA8. Oryginalny kontroler stosuje dla głowicy IR PWM 5 kHz. | Pomiar przebiegu na złączu U1, poziomów napięcia, polaryzacji i stanu podczas restartu. W trybie znakowania wyjście musi być sterowane wyłącznie przez moduł zsynchronizowany z ruchem. |
-| Montaż i przewody | Własny adapter mechaniczny na wózku i odpinana wiązka głowicy. Bezpieczne pole ruchu prowadnicy z laserem jest znane autorowi projektu. | Wpisać granice pola do konfiguracji po podaniu współrzędnych. Sprawdzić prowadzenie wiązki w całym zadanym polu. |
+| Montaż i przewody | Własny adapter mechaniczny na wózku i odpinana wiązka głowicy. | Zmierzyć przesunięcie plamki względem punktu odniesienia wózka i sprawdzić prowadzenie wiązki w całym polu grawerowania. |
 
 Gniazdo pokrywy ma limit 24 V / 0,9 A (21,6 W), stąd wybór osobnego zasilacza. Rozważamy wykorzystanie tego gniazda wyłącznie jako źródła sygnału PWM. [Parametry portu pokrywy](https://forum.snapmaker.com/t/collection-thread-u1-top-cover-mod/40429) · [Opis pinów U1](https://github.com/Snapmaker-U1-Extended-Firmware/Snapmaker-U1-Research/blob/main/docs/PRINTER_PIN_DOCUMENTATION.md) · [Specyfikacja modułu IR](https://shop.snapmaker.com/products/snapmaker-1064nm-infrared-laser-module)
 
